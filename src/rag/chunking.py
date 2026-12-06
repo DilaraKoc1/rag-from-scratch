@@ -30,4 +30,6 @@ def paragraph_chunks(folder="docs"):
 if __name__ == "__main__":
     chunks = paragraph_chunks()
     print(len(chunks))
-    print(chunks[3])
+    for chunk in chunks:
+        preview = chunk.text[:50].replace("\n", " ")
+        print(f"{chunk.id:<15} | {preview}")

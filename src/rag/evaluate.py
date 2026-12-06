@@ -1,0 +1,46 @@
+import json
+from pathlib import Path
+
+from rag.chunking import paragraph_chunks
+from rag.embedding import embed
+from rag.retrieval import retrieve
+
+
+def load_goldset(path="eval/goldset.jsonl"):
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines if line.strip()]
+
+
+def evaluate_retrieval(goldset, chunks, chunk_vectors, k=3):
+    answerable = [item for item in goldset if item["relevant_ids"]]
+    hits = 0
+    recall_sum = 0
+    for item in answerable:
+        results = retrieve(item["question"], chunks, chunk_vectors, k=k)
+        found_ids = [chunk.id for chunk, score in results]
+        relevant = item["relevant_ids"]
+
+        found = sum(rid in found_ids for rid in relevant)
+        hit = found > 0
+        recall = found / len(relevant)
+
+        hits += hit
+        recall_sum += recall
+
+        label = "HIT " if recall == 1 else "PART" if hit else "MISS"
+        print(f"{label} {item['question']}")
+        print(f"     expected {relevant}, got {found_ids}  (recall {recall:.0%})")
+
+    n = len(answerable)
+    return hits / n, recall_sum / n
+
+
+if __name__ == "__main__":
+    chunks = paragraph_chunks()
+    chunk_vectors = embed([c.text for c in chunks])
+    goldset = load_goldset()
+    for k in (1, 3):
+        print(f"\n--- k={k} ---")
+        hit_rate, recall = evaluate_retrieval(goldset, chunks, chunk_vectors, k=k)
+        print(f"Hit@{k}:    {hit_rate:.0%}")
+        print(f"Recall@{k}: {recall:.0%}")

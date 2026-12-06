@@ -1,0 +1,13 @@
+{"question": "What time does the cafe open on Saturdays?", "relevant_ids": ["handbook.md#2"], "answer": "8am (weekends 8am to 6pm)"}
+{"question": "Can I use my staff discount on a bag of coffee beans?", "relevant_ids": ["handbook.md#3"], "answer": "No, discounts do not apply to retail coffee beans"}
+{"question": "Where do I find the internet password?", "relevant_ids": ["handbook.md#4"], "answer": "On the whiteboard behind the espresso machine; it changes every Monday"}
+{"question": "I can't make my Friday shift. How do I trade it with a coworker?", "relevant_ids": ["handbook.md#5"], "answer": "Post it in the #shifts Slack channel at least 48 hours before; a manager approves with a thumbs up"}
+{"question": "The coffee machine stopped working, what should I do?", "relevant_ids": ["handbook.md#6"], "answer": "Don't fix it yourself; call Hank's Espresso Repair at 512-555-0199"}
+{"question": "How much vacation time do I earn?", "relevant_ids": ["handbook.md#7"], "answer": "1 hour of PTO for every 25 hours worked"}
+{"question": "What goes into the house special drink?", "relevant_ids": ["handbook.md#8"], "answer": "Double espresso, oat milk, maple syrup and a pinch of sea salt"}
+{"question": "Can I bring my dog inside while I work?", "relevant_ids": ["handbook.md#9"], "answer": "No, dogs are only allowed on the patio, except service animals"}
+{"question": "What's the code for the alarm when I lock up?", "relevant_ids": ["handbook.md#10"], "answer": "4417"}
+{"question": "Is there a parking lot for employees?", "relevant_ids": [], "answer": "I don't know"}
+{"question": "I'm working the Sunday closing shift. When do we close and what do I have to do before I leave?", "relevant_ids": ["handbook.md#2", "handbook.md#10"], "answer": "Closes at 6pm on weekends; count the register, wipe down every table, empty the grinder, lock the back door, last person sets the alarm (4417)"}
+{"question": "Something near the espresso machine tells me how to get my laptop online. What is it?", "relevant_ids": ["handbook.md#4"], "answer": "The whiteboard behind the espresso machine shows the current Wi-Fi password (network ByteGuest)"}
+{"question": "It's 10pm on a Tuesday, can I still stop by for a coffee?", "relevant_ids": ["handbook.md#2"], "answer": "No, on weekdays the cafe is open 7am to 9pm"}
