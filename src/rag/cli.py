@@ -1,5 +1,7 @@
 from rag.chunking import paragraph_chunks
-from rag.retrieval import embed, retrieve, ask_llm
+from rag.embedding import embed
+from rag.retrieval import retrieve
+from rag.generation import ask_llm
 
 
 def main():
