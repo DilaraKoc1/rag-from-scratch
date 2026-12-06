@@ -4,6 +4,7 @@ from pathlib import Path
 from rag.chunking import paragraph_chunks
 from rag.embedding import embed
 from rag.retrieval import retrieve
+from rag.generation import ask_llm, build_prompt
 
 
 def load_goldset(path="eval/goldset.jsonl"):
@@ -35,6 +36,26 @@ def evaluate_retrieval(goldset, chunks, chunk_vectors, k=3):
     return hits / n, recall_sum / n
 
 
+def missing_keywords(answer, keywords):
+    normalized = answer.lower().replace("’", "'")
+    return [kw for kw in keywords if kw.lower() not in normalized]
+
+
+def evaluate_generation(goldset, chunks, chunk_vectors, k=3):
+    passed = 0
+    for item in goldset:
+        retrieved = retrieve(item["question"], chunks, chunk_vectors, k=k)
+        answer = ask_llm(build_prompt(item["question"], retrieved))
+        missing = missing_keywords(answer, item["keywords"])
+        ok = not missing
+        passed += ok
+        print(f"{'PASS' if ok else 'FAIL'} {item['question']}")
+        print(f"     answer: {answer.strip().replace(chr(10), ' ')}")
+        if missing:
+            print(f"     missing: {missing}")
+    return passed / len(goldset)
+
+
 if __name__ == "__main__":
     chunks = paragraph_chunks()
     chunk_vectors = embed([c.text for c in chunks])
@@ -44,3 +65,6 @@ if __name__ == "__main__":
         hit_rate, recall = evaluate_retrieval(goldset, chunks, chunk_vectors, k=k)
         print(f"Hit@{k}:    {hit_rate:.0%}")
         print(f"Recall@{k}: {recall:.0%}")
+    print("\n--- generation (k=3) ---")
+    accuracy = evaluate_generation(goldset, chunks, chunk_vectors, k=3)
+    print(f"Keyword accuracy: {accuracy:.0%}")
