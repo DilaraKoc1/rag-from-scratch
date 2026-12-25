@@ -2,10 +2,11 @@ import requests
 from rag.config import OLLAMA, CHAT_MODEL
 
 
-def ask_llm(prompt):
+def ask_llm(prompt, model=CHAT_MODEL):
     r = requests.post(f"{OLLAMA}/api/chat", json={
-        "model": CHAT_MODEL, "stream": False,
-        "messages": [{"role": "user", "content": prompt}]
+        "model": model, "stream": False,
+        "messages": [{"role": "user", "content": prompt}],
+        "options": {"temperature": 0}
     })
     return r.json()["message"]["content"]
 

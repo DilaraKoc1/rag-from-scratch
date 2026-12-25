@@ -36,23 +36,44 @@ def evaluate_retrieval(goldset, chunks, chunk_vectors, k=3):
     return hits / n, recall_sum / n
 
 
+def normalize(text):
+    return text.lower().replace("’", "'")
+
+
 def missing_keywords(answer, keywords):
-    normalized = answer.lower().replace("’", "'")
+    normalized = normalize(answer)
     return [kw for kw in keywords if kw.lower() not in normalized]
+
+
+def is_refusal(answer):
+    return "don't know" in normalize(answer)
 
 
 def evaluate_generation(goldset, chunks, chunk_vectors, k=3):
     passed = 0
+    false_refusals = 0
+    invented = 0
     for item in goldset:
         retrieved = retrieve(item["question"], chunks, chunk_vectors, k=k)
         answer = ask_llm(build_prompt(item["question"], retrieved))
         missing = missing_keywords(answer, item["keywords"])
         ok = not missing
         passed += ok
+
+        answerable = bool(item["relevant_ids"])
+        refused = is_refusal(answer)
+        false_refusals += answerable and refused
+        invented += not answerable and not refused
+
         print(f"{'PASS' if ok else 'FAIL'} {item['question']}")
         print(f"     answer: {answer.strip().replace(chr(10), ' ')}")
         if missing:
             print(f"     missing: {missing}")
+
+    n_answerable = sum(bool(item["relevant_ids"]) for item in goldset)
+    n_unanswerable = len(goldset) - n_answerable
+    print(f"False refusals: {false_refusals}/{n_answerable}")
+    print(f"Invented:       {invented}/{n_unanswerable}")
     return passed / len(goldset)
 
 
