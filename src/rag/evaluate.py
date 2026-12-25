@@ -4,7 +4,9 @@ from pathlib import Path
 from rag.chunking import paragraph_chunks
 from rag.embedding import embed
 from rag.retrieval import retrieve
-from rag.generation import ask_llm, build_prompt
+from rag.generation import ask_llm, build_prompt, PROMPTS
+from rag.config import CHAT_MODEL
+
 
 
 def load_goldset(path="eval/goldset.jsonl"):
@@ -49,13 +51,13 @@ def is_refusal(answer):
     return "don't know" in normalize(answer)
 
 
-def evaluate_generation(goldset, chunks, chunk_vectors, k=3):
+def evaluate_generation(goldset, chunks, chunk_vectors, k=3, variant="baseline", model=CHAT_MODEL):
     passed = 0
     false_refusals = 0
     invented = 0
     for item in goldset:
         retrieved = retrieve(item["question"], chunks, chunk_vectors, k=k)
-        answer = ask_llm(build_prompt(item["question"], retrieved))
+        answer = ask_llm(build_prompt(item["question"], retrieved, variant), model)
         missing = missing_keywords(answer, item["keywords"])
         ok = not missing
         passed += ok
@@ -81,11 +83,15 @@ if __name__ == "__main__":
     chunks = paragraph_chunks()
     chunk_vectors = embed([c.text for c in chunks])
     goldset = load_goldset()
+    MODELS = ["qwen3:4b-instruct", "llama3.1:8b", "qwen2.5:14b"]
     for k in (1, 3):
         print(f"\n--- k={k} ---")
         hit_rate, recall = evaluate_retrieval(goldset, chunks, chunk_vectors, k=k)
         print(f"Hit@{k}:    {hit_rate:.0%}")
         print(f"Recall@{k}: {recall:.0%}")
     print("\n--- generation (k=3) ---")
-    accuracy = evaluate_generation(goldset, chunks, chunk_vectors, k=3)
-    print(f"Keyword accuracy: {accuracy:.0%}")
+    for model in MODELS:
+        for variant in PROMPTS:
+            print(f"\n--- {model} | {variant} ---")
+            accuracy = evaluate_generation(goldset, chunks, chunk_vectors, k=3, variant=variant, model=model)
+            print(f"Keyword accuracy: {accuracy:.0%}")
