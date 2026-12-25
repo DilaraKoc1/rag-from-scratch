@@ -7,6 +7,12 @@ def default_groups():
 
 @dataclass
 class Chunk:
+    """One searchable piece of a document.
+
+    id has the form "<file name>#<paragraph index>" and is referenced by the goldset.
+    allowed_groups is prepared for access control but not checked anywhere yet.
+    """
+
     id: str
     source: str
     text: str
@@ -14,6 +20,11 @@ class Chunk:
 
 
 def paragraph_chunks(folder="docs"):
+    """Split every Markdown file in folder into one chunk per paragraph.
+
+    Paragraphs are separated by blank lines. Adding or removing a paragraph shifts
+    the ids after it, so the relevant_ids in the goldset must be updated too.
+    """
     chunks = []
     for file in Path(folder).glob("*.md"):
         text = file.read_text(encoding="utf-8")

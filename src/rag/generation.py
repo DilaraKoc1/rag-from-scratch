@@ -15,6 +15,10 @@ Only say "I Don't know" if the context doesn't contain the answer, and then writ
 }
 
 def ask_llm(prompt, model=CHAT_MODEL):
+    """Send a single prompt to the model and return its answer.
+
+    Temperature 0 keeps answers largely reproducible, so evaluation runs are comparable.
+    """
     r = requests.post(f"{OLLAMA}/api/chat", json={
         "model": model, "stream": False,
         "messages": [{"role": "user", "content": prompt}],
@@ -24,6 +28,10 @@ def ask_llm(prompt, model=CHAT_MODEL):
 
 
 def build_prompt(question, retrieved, variant="answer_first"):
+    """Combine instructions, retrieved chunks and question into one prompt.
+
+    variant selects the instructions from PROMPTS.
+    """
     context = "\n\n".join(chunk.text for chunk, score in retrieved)
     return f"""{PROMPTS[variant]}
 

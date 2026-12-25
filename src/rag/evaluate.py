@@ -10,11 +10,23 @@ from rag.config import CHAT_MODEL
 
 
 def load_goldset(path="eval/goldset.jsonl"):
+    """Load the test questions, one JSON object per line.
+
+    relevant_ids: chunks that contain the answer, empty if the handbook has none.
+    answer: reference answer for humans, not used by the code.
+    keywords: strings that must all appear in a correct answer.
+    """
     lines = Path(path).read_text(encoding="utf-8").splitlines()
     return [json.loads(line) for line in lines if line.strip()]
 
 
 def evaluate_retrieval(goldset, chunks, chunk_vectors, k=3):
+    """Print results per question and return (Hit@k, Recall@k).
+
+    Hit@k: share of questions with at least one relevant chunk in the top k.
+    Recall@k: average share of the relevant chunks found in the top k.
+    Unanswerable questions are skipped because they have no relevant chunk.
+    """
     answerable = [item for item in goldset if item["relevant_ids"]]
     hits = 0
     recall_sum = 0
@@ -39,19 +51,28 @@ def evaluate_retrieval(goldset, chunks, chunk_vectors, k=3):
 
 
 def normalize(text):
+    """Lowercase and unify apostrophes, so "I Don’t" matches "don't"."""
     return text.lower().replace("’", "'")
 
 
 def missing_keywords(answer, keywords):
+    """Return the keywords that do not appear in the answer."""
     normalized = normalize(answer)
     return [kw for kw in keywords if kw.lower() not in normalized]
 
 
 def is_refusal(answer):
+    """Check whether the answer contains "don't know", even if more text follows."""
     return "don't know" in normalize(answer)
 
 
 def evaluate_generation(goldset, chunks, chunk_vectors, k=3, variant="baseline", model=CHAT_MODEL):
+    """Print answers and error counts, return the keyword accuracy.
+
+    False refusals: answerable questions where the model says it doesn't know.
+    Invented: unanswerable questions where the model does not refuse. Wrong answers
+    to answerable questions are not counted here, they only show up as FAIL.
+    """
     passed = 0
     false_refusals = 0
     invented = 0
